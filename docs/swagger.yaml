@@ -1020,21 +1020,3 @@ paths:
                     example: "ok"
               example:
                 status: "ok"
-
-  /metrics:
-    get:
-      tags: [system]
-      summary: Prometheus metrics
-      description: |
-        Exposes Prometheus-format metrics for scraping.
-
-        Key metrics:
-        - `http_requests_total{method, path, status}` — total request count
-        - `http_request_duration_seconds{method, path}` — request latency histogram
-      responses:
-        "200":
-          description: Prometheus text format metrics
-          content:
-            text/plain:
-              schema:
-                type: string

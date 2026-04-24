@@ -15,7 +15,6 @@ Backend REST API for an IoT device management dashboard — built with **Go**, *
 | Password     | bcrypt (golang.org/x/crypto)            |
 | Validation   | go-playground/validator v10             |
 | Logging      | Uber Zap (structured JSON logs)         |
-| Monitoring   | Prometheus + `/metrics` endpoint        |
 | Containers   | Docker + Docker Compose                 |
 
 ---
@@ -31,7 +30,7 @@ Backend REST API for an IoT device management dashboard — built with **Go**, *
 │   ├── dto/request/    → HTTP request payloads + validation tags
 │   ├── dto/response/   → HTTP response shapes (API layer)
 │   ├── handler/        → HTTP handlers (thin layer)
-│   ├── middleware/     → JWT auth, RBAC, request logger, Prometheus metrics
+│   ├── middleware/     → JWT auth, RBAC, request logger
 │   ├── repository/     → database access (interfaces + PostgreSQL, no ORM)
 │   ├── routes/         → route registration
 │   └── service/        → business logic (location isolation, bcrypt, etc.)
@@ -50,6 +49,7 @@ Backend REST API for an IoT device management dashboard — built with **Go**, *
 ├── Dockerfile
 ├── docker-compose.yml
 ├── Makefile
+├── .air.toml           → Air live-reload config (local dev)
 └── .env.example
 ```
 
@@ -101,6 +101,16 @@ go mod tidy
 # 6. Run
 go run ./cmd/api
 ```
+
+Hot reload during development (optional):
+
+```bash
+go install github.com/air-verse/air@latest
+make air
+# or: air
+```
+
+Air reads `.air.toml`, rebuilds on Go file changes, and runs **`./tmp/main.exe`** on all platforms (avoids Windows vs Unix binary name mismatch). If hot reload misses saves, `.air.toml` already sets `poll = true` for reliable watching on Windows.
 
 ---
 
@@ -166,10 +176,9 @@ Query param: `?status=online` or `?status=offline`
 | DELETE | /locations/:id    | Admin only  | Delete location     |
 
 #### System
-| Method | Path      | Description                   |
-|--------|-----------|-------------------------------|
-| GET    | /health   | Health check                  |
-| GET    | /metrics  | Prometheus metrics            |
+| Method | Path      | Description   |
+|--------|-----------|---------------|
+| GET    | /health   | Health check  |
 
 ---
 
@@ -216,20 +225,11 @@ The spec lives at `docs/swagger.yaml` in the repo. With the API running it is al
 
 ---
 
-## Monitoring
-
-Prometheus metrics are exposed at `GET /metrics`.
-
-Example metrics:
-- `http_requests_total{method, path, status}`
-- `http_request_duration_seconds{method, path}`
-
----
-
 ## Makefile Commands
 
 ```bash
 make run          # run locally
+make air          # run with Air hot reload (needs air installed)
 make build        # build binary → bin/iot-device-api
 make tidy         # go mod tidy
 make test         # run tests with race detector

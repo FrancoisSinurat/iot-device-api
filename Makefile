@@ -2,7 +2,7 @@
 # IoT Device API – Makefile
 # ============================================================
 
-.PHONY: help run build test tidy docker-up docker-down migrate
+.PHONY: help run air build test tidy docker-up docker-down migrate
 
 APP_NAME = iot-device-api
 MAIN     = ./cmd/api
@@ -13,6 +13,9 @@ help: ## Show available commands
 # ── Local development ──────────────────────────────────────────────────────────
 run: ## Run the API locally (requires .env)
 	go run $(MAIN)
+
+air: ## Run the API with hot reload (requires `go install github.com/air-verse/air@latest`)
+	air
 
 build: ## Build the binary
 	CGO_ENABLED=0 go build -ldflags="-s -w" -o bin/$(APP_NAME) $(MAIN)

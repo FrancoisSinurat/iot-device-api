@@ -6,8 +6,6 @@ import (
 	"iot-device-api/internal/middleware"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/adaptor"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.uber.org/zap"
 )
 
@@ -23,12 +21,8 @@ type Handlers struct {
 func Register(app *fiber.App, h Handlers, jwtSecret string, log *zap.Logger) {
 	// global middleware
 	app.Use(middleware.RequestLogger(log))
-	app.Use(middleware.Metrics())
 
 	// ── System endpoints ────────────────────────────────────────────────────────
-
-	// Prometheus metrics
-	app.Get("/metrics", adaptor.HTTPHandler(promhttp.Handler()))
 
 	// Health check
 	app.Get("/health", func(c *fiber.Ctx) error {
